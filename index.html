@@ -1,0 +1,200 @@
+<p>Odoo 20 is the latest major release of the open-source business suite. If you want to learn Odoo development, build custom modules, or safely test features, the best approach is to run Odoo directly from source. Odoo's documentation describes a source install as running Odoo straight from the source code instead of installing it as a packaged service, which makes starting and stopping the server explicit and lets you override settings with command-line parameters. This guide takes you from a fresh Ubuntu machine to a working Odoo 20 in your browser.</p>
+<p>This guide is written for Ubuntu 24.04 LTS. Every requirement and command follows <a href="https://www.odoo.com/documentation/20.0/administration/on_premise/source.html" target="_blank" rel="noopener noreferrer" class="text-[#0078B7] underline hover:text-[#005c8a] font-medium">Odoo's official 20.0 source-install documentation</a>.</p>
+
+<h2>What You Will Install</h2>
+<p>Odoo 20 raised its minimum requirements compared with earlier versions. Odoo's official documentation states that the minimum Python version changed from 3.10 to 3.12, and the minimum PostgreSQL version changed from 13 to 16. Ubuntu 24.04 ships with both, so the standard repositories are enough.</p>
+<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;">
+<thead><tr style="background:#f2f2f2;"><th align="left">Tool</th><th align="left">Version</th><th align="left">Purpose</th></tr></thead>
+<tbody>
+<tr><td>Ubuntu</td><td>24.04 LTS</td><td>Operating system</td></tr>
+<tr><td>Python</td><td>3.12 or newer</td><td>Runs Odoo</td></tr>
+<tr><td>PostgreSQL</td><td>16 or newer</td><td>Odoo's database</td></tr>
+<tr><td>Git</td><td>Latest</td><td>Downloads the Odoo source code</td></tr>
+<tr><td>Odoo 20 source code</td><td>Branch 20.0</td><td>The software itself</td></tr>
+<tr><td>wkhtmltopdf</td><td>0.12.6</td><td>Optional, prints PDF reports</td></tr>
+<tr><td>rtlcss</td><td>Latest</td><td>Optional, right-to-left languages</td></tr>
+</tbody>
+</table>
+<p>Allow about 30 to 45 minutes, depending on your internet speed.</p>
+
+<h2>Download Links</h2>
+<p>Here is everything you need in one place. Each item is explained in the step shown.</p>
+<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;">
+<thead><tr style="background:#f2f2f2;"><th align="left">Resource</th><th align="left">Needed?</th><th align="left">Used in</th><th align="left">Link</th></tr></thead>
+<tbody>
+<tr><td>Python 3.12 or newer</td><td>Required (included in Ubuntu 24.04)</td><td>Step 2</td><td><a href="https://www.python.org/downloads/" target="_blank" rel="noopener noreferrer" class="text-[#0078B7] underline hover:text-[#005c8a] font-medium">python.org/downloads</a></td></tr>
+<tr><td>PostgreSQL 16 or newer</td><td>Required</td><td>Step 3</td><td><a href="https://www.postgresql.org/download/linux/ubuntu/" target="_blank" rel="noopener noreferrer" class="text-[#0078B7] underline hover:text-[#005c8a] font-medium">postgresql.org/download/linux/ubuntu</a></td></tr>
+<tr><td>Odoo 20 source code (branch 20.0)</td><td>Required</td><td>Step 4</td><td><a href="https://github.com/odoo/odoo" target="_blank" rel="noopener noreferrer" class="text-[#0078B7] underline hover:text-[#005c8a] font-medium">github.com/odoo/odoo</a></td></tr>
+<tr><td>pgvector</td><td>Only for Odoo AI features</td><td>Step 3</td><td><a href="https://github.com/pgvector/pgvector" target="_blank" rel="noopener noreferrer" class="text-[#0078B7] underline hover:text-[#005c8a] font-medium">github.com/pgvector/pgvector</a></td></tr>
+<tr><td>wkhtmltopdf 0.12.6</td><td>Optional (for PDF reports)</td><td>Step 7</td><td><a href="https://wkhtmltopdf.org/downloads" target="_blank" rel="noopener noreferrer" class="text-[#0078B7] underline hover:text-[#005c8a] font-medium">wkhtmltopdf.org/downloads</a></td></tr>
+</tbody>
+</table>
+
+<h2>Step 1: Update Ubuntu and Install Git</h2>
+<p>Open a terminal and run:</p>
+<pre style="background:#f2f2f2 !important;color:#111827 !important;border:1px solid #bfbfbf;border-radius:8px;padding:12px;font-family:Consolas,'Courier New',monospace;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word;overflow-x:auto;">sudo apt update &amp;&amp; sudo apt upgrade -y
+sudo apt install git -y
+git --version</pre>
+<!-- IMAGE: Terminal showing the git --version output
+<figure class="blog-image align-center my-6"><img src="YOUR_UPLOAD_URL" alt="Checking the Git version in the terminal" class="rounded-xl shadow-sm w-full h-auto object-cover" loading="lazy"></figure>
+-->
+
+<h2>Step 2: Check Python and Install System Libraries</h2>
+<p>Odoo requires Python 3.12 or later. Check the version and make sure pip is installed for it:</p>
+<pre style="background:#f2f2f2 !important;color:#111827 !important;border:1px solid #bfbfbf;border-radius:8px;padding:12px;font-family:Consolas,'Courier New',monospace;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word;overflow-x:auto;">python3 --version
+pip3 --version</pre>
+<p>You should see Python 3.12 or higher. Some Python packages need a compilation step, so they require system libraries. Odoo's documentation lists these for Debian and Ubuntu. Install them together with the virtual environment package:</p>
+<pre style="background:#f2f2f2 !important;color:#111827 !important;border:1px solid #bfbfbf;border-radius:8px;padding:12px;font-family:Consolas,'Courier New',monospace;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word;overflow-x:auto;">sudo apt install python3-pip python3-venv libldap2-dev libpq-dev libsasl2-dev</pre>
+
+<h2>Step 3: Install PostgreSQL 16 or Newer</h2>
+<p>Odoo uses PostgreSQL as its database. Install it from the Ubuntu repositories:</p>
+<pre style="background:#f2f2f2 !important;color:#111827 !important;border:1px solid #bfbfbf;border-radius:8px;padding:12px;font-family:Consolas,'Courier New',monospace;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word;overflow-x:auto;">sudo apt install postgresql postgresql-client</pre>
+<p>By default the only database user is <code>postgres</code>, and Odoo forbids connecting as <code>postgres</code>, so you must create a new user. This is the command from the official guide:</p>
+<pre style="background:#f2f2f2 !important;color:#111827 !important;border:1px solid #bfbfbf;border-radius:8px;padding:12px;font-family:Consolas,'Courier New',monospace;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word;overflow-x:auto;">sudo -u postgres createuser -d -R -S $USER
+createdb $USER</pre>
+<p>Because the PostgreSQL user has the same name as your Linux login, Odoo can connect to the database without a password.</p>
+<!-- IMAGE: Terminal after creating the PostgreSQL user
+<figure class="blog-image align-center my-6"><img src="YOUR_UPLOAD_URL" alt="Creating the PostgreSQL user for Odoo" class="rounded-xl shadow-sm w-full h-auto object-cover" loading="lazy"></figure>
+-->
+
+<h3>Optional: Install pgvector for Odoo AI Features</h3>
+<p>If you want to use Odoo's AI features, the pgvector PostgreSQL extension is required. Odoo's documentation builds it from source:</p>
+<pre style="background:#f2f2f2 !important;color:#111827 !important;border:1px solid #bfbfbf;border-radius:8px;padding:12px;font-family:Consolas,'Courier New',monospace;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word;overflow-x:auto;">cd /tmp
+git clone https://github.com/pgvector/pgvector.git
+cd pgvector
+make
+sudo make install</pre>
+<p>If the build fails, install the build tools first with <code>sudo apt install build-essential postgresql-server-dev-all</code>, then repeat the commands. For other problems, see the <a href="https://github.com/pgvector/pgvector" target="_blank" rel="noopener noreferrer" class="text-[#0078B7] underline hover:text-[#005c8a] font-medium">official pgvector installation notes</a>.</p>
+
+<h2>Step 4: Download the Odoo 20 Source Code</h2>
+<p>Choose a folder and clone the 20.0 branch over HTTPS, which is the option Odoo recommends for most users:</p>
+<pre style="background:#f2f2f2 !important;color:#111827 !important;border:1px solid #bfbfbf;border-radius:8px;padding:12px;font-family:Consolas,'Courier New',monospace;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word;overflow-x:auto;">mkdir ~/odoo20
+cd ~/odoo20
+git clone --branch 20.0 --single-branch https://github.com/odoo/odoo.git</pre>
+<p>The download is large, so be patient. If it is too slow, add <code>--depth 1</code> before the URL to download only the latest version of the code, without the full history.</p>
+<p>When it finishes, you should see a folder <code>~/odoo20/odoo</code> that contains <code>odoo-bin</code>, <code>requirements.txt</code> and an <code>addons</code> folder.</p>
+<p>Note: the Enterprise repository is only a collection of extra add-ons, not a full copy of Odoo. Running Enterprise means running the server from the Community folder with the Enterprise add-ons path added, and it needs a valid Odoo subscription. Everything in this guide works with the free Community edition.</p>
+<!-- IMAGE: Cloned Odoo folder showing odoo-bin, addons and requirements.txt
+<figure class="blog-image align-center my-6"><img src="YOUR_UPLOAD_URL" alt="The cloned Odoo 20 source folder" class="rounded-xl shadow-sm w-full h-auto object-cover" loading="lazy"></figure>
+-->
+
+<h2>Step 5: Create a Virtual Environment and Install Dependencies</h2>
+<p>Odoo's documentation recommends not mixing Python packages between Odoo instances or with the system, and suggests a virtual environment for that. A virtual environment keeps Odoo's packages separate from the rest of your system.</p>
+<pre style="background:#f2f2f2 !important;color:#111827 !important;border:1px solid #bfbfbf;border-radius:8px;padding:12px;font-family:Consolas,'Courier New',monospace;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word;overflow-x:auto;">cd ~/odoo20
+python3 -m venv venv
+source venv/bin/activate
+cd odoo
+pip3 install setuptools wheel
+pip3 install -r requirements.txt</pre>
+<p>Your prompt should now start with <code>(venv)</code>. The installation takes a few minutes.</p>
+<p>The documentation names a second route for Debian and Ubuntu: installing the dependencies as system packages by running <code>sudo ./setup/debinstall.sh</code> from the Odoo folder. The script reads <code>debian/control</code> and installs the packages it finds. Odoo calls distribution packages the preferred way, and warns that using pip may cause security issues and broken dependencies if done carelessly. Using pip inside a virtual environment, as above, keeps it away from your system Python.</p>
+<!-- IMAGE: Terminal installing Odoo requirements inside the virtual environment
+<figure class="blog-image align-center my-6"><img src="YOUR_UPLOAD_URL" alt="Installing Odoo requirements in the virtual environment" class="rounded-xl shadow-sm w-full h-auto object-cover" loading="lazy"></figure>
+-->
+
+<h2>Step 6: Install rtlcss (Optional)</h2>
+<p>For languages that use a right-to-left interface, such as Arabic or Hebrew, the <code>rtlcss</code> package is required:</p>
+<pre style="background:#f2f2f2 !important;color:#111827 !important;border:1px solid #bfbfbf;border-radius:8px;padding:12px;font-family:Consolas,'Courier New',monospace;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word;overflow-x:auto;">sudo apt install nodejs npm
+sudo npm install -g rtlcss</pre>
+
+<h2>Step 7: Install wkhtmltopdf (Optional)</h2>
+<p>This tool is needed to print PDF reports such as invoices. You can skip it for now and install it later. It is not installed through pip. Odoo's documentation says version 0.12.6 must be installed manually for it to support headers and footers.</p>
+<ol>
+<li>Download wkhtmltopdf 0.12.6 for Ubuntu from its <a href="https://wkhtmltopdf.org/downloads" target="_blank" rel="noopener noreferrer" class="text-[#0078B7] underline hover:text-[#005c8a] font-medium">official downloads page</a>.</li>
+<li>Install the downloaded package.</li>
+<li>Check the installation:</li>
+</ol>
+<pre style="background:#f2f2f2 !important;color:#111827 !important;border:1px solid #bfbfbf;border-radius:8px;padding:12px;font-family:Consolas,'Courier New',monospace;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word;overflow-x:auto;">wkhtmltopdf --version</pre>
+<p>Note: wkhtmltopdf's own site warns against using it with untrusted HTML. This is fine on a local development machine.</p>
+
+<h2>Step 8: Run Odoo</h2>
+<p>Once all dependencies are set up, Odoo starts by running <code>odoo-bin</code>, the command-line interface of the server, located at the root of the Community folder. A typical command from the official guide is:</p>
+<pre style="background:#f2f2f2 !important;color:#111827 !important;border:1px solid #bfbfbf;border-radius:8px;padding:12px;font-family:Consolas,'Courier New',monospace;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word;overflow-x:auto;">cd ~/odoo20/odoo
+python3 odoo-bin --addons-path=addons -d mydb</pre>
+<p>Here <code>mydb</code> is the name of the PostgreSQL database that Odoo will use. The first run is slow because Odoo creates the database and loads the base modules. The server is ready when the console prints the log line <code>odoo.modules.loading: Modules loaded.</code></p>
+<!-- IMAGE: Odoo server log showing Modules loaded
+<figure class="blog-image align-center my-6"><img src="YOUR_UPLOAD_URL" alt="Odoo server running on port 8069" class="rounded-xl shadow-sm w-full h-auto object-cover" loading="lazy"></figure>
+-->
+
+<h2>Step 9: Open Odoo in Your Browser</h2>
+<ol>
+<li>Open your browser and go to <code>http://localhost:8069</code></li>
+<li>Log in with the base administrator account from the documentation:
+<ul>
+<li>Email: <code>admin</code></li>
+<li>Password: <code>admin</code></li>
+</ul>
+</li>
+<li>Change this password immediately: click your avatar, open Preferences, then the Account Security tab.</li>
+</ol>
+<p>Odoo 20 is now running on your computer.</p>
+<!-- IMAGE: Odoo 20 login screen in the browser
+<figure class="blog-image align-center my-6"><img src="YOUR_UPLOAD_URL" alt="Odoo 20 login screen in the browser" class="rounded-xl shadow-sm w-full h-auto object-cover" loading="lazy"></figure>
+-->
+
+<h2>Step 10: Configure the Server</h2>
+<p>Odoo can be configured with command-line arguments or with a configuration file. Odoo's documentation lists two settings you will commonly need: the PostgreSQL user and password, and custom add-on paths for loading your own modules.</p>
+<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;">
+<thead><tr style="background:#f2f2f2;"><th align="left">Parameter</th><th align="left">Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>--addons-path</code></td><td>Folders Odoo loads modules from, separated by commas</td></tr>
+<tr><td><code>-d</code></td><td>Database name</td></tr>
+<tr><td><code>-r</code> and <code>-w</code></td><td>PostgreSQL user and password, if you are not using a matching Linux user</td></tr>
+<tr><td><code>-i module_name</code></td><td>Install a module at startup</td></tr>
+<tr><td><code>-u module_name</code></td><td>Update a module after changing its code</td></tr>
+</tbody>
+</table>
+<p>For example, to load a folder of your own custom modules:</p>
+<pre style="background:#f2f2f2 !important;color:#111827 !important;border:1px solid #bfbfbf;border-radius:8px;padding:12px;font-family:Consolas,'Courier New',monospace;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word;overflow-x:auto;">python3 odoo-bin --addons-path=addons,../custom_addons -d mydb</pre>
+<p>For the Enterprise edition, add the path to the Enterprise add-ons to <code>--addons-path</code>. It must come before the other paths, or the add-ons will not load correctly.</p>
+
+<h2>Step 11: Create Your First Custom Module (Optional)</h2>
+<ol>
+<li>Create a new folder <code>~/odoo20/custom_addons</code>.</li>
+<li>Add it to the addons path when you start Odoo, as shown in Step 10.</li>
+<li>Inside <code>custom_addons</code> create a folder named <code>my_first_module</code> containing two files.</li>
+</ol>
+<p>File 1: <code>__init__.py</code> (it can be empty).</p>
+<p>File 2: <code>__manifest__.py</code></p>
+<pre style="background:#f2f2f2 !important;color:#111827 !important;border:1px solid #bfbfbf;border-radius:8px;padding:12px;font-family:Consolas,'Courier New',monospace;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word;overflow-x:auto;">{
+    'name': 'My First Module',
+    'version': '1.0',
+    'summary': 'My first Odoo 20 module',
+    'depends': ['base'],
+    'data': [],
+    'installable': True,
+    'application': True,
+}</pre>
+<p>Restart Odoo. In Odoo, activate developer mode (Settings, then Activate the developer mode), go to Apps, click Update Apps List, and search for "My First Module".</p>
+
+<h2>Step 12: Update the Code Later</h2>
+<p>To get the latest fixes on the 20.0 branch, run these in the terminal with the virtual environment active:</p>
+<pre style="background:#f2f2f2 !important;color:#111827 !important;border:1px solid #bfbfbf;border-radius:8px;padding:12px;font-family:Consolas,'Courier New',monospace;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word;overflow-x:auto;">cd ~/odoo20/odoo
+git pull origin 20.0
+pip3 install -r requirements.txt</pre>
+<p>If you also use the Enterprise repository, both repositories must always be on the same branch.</p>
+
+<h2>Common Problems and Fixes</h2>
+<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;">
+<thead><tr style="background:#f2f2f2;"><th align="left">Problem</th><th align="left">Fix</th></tr></thead>
+<tbody>
+<tr><td>Python version too old</td><td>Odoo 20 needs Python 3.12 or newer. Use Ubuntu 24.04, or install Python 3.12 and recreate the virtual environment.</td></tr>
+<tr><td><code>role "&lt;user&gt;" does not exist</code></td><td>Create the PostgreSQL user as shown in Step 3.</td></tr>
+<tr><td>Odoo refuses to connect as <code>postgres</code></td><td>Use a separate database user. Odoo forbids the <code>postgres</code> user.</td></tr>
+<tr><td>Package build errors during pip install</td><td>Install the system libraries from Step 2: <code>libldap2-dev</code>, <code>libpq-dev</code> and <code>libsasl2-dev</code>.</td></tr>
+<tr><td>Port 8069 already in use</td><td>Add <code>--http-port=8070</code> to the command and open <code>http://localhost:8070</code> instead.</td></tr>
+<tr><td>PDF reports are blank or fail</td><td>Install wkhtmltopdf 0.12.6 (Step 7).</td></tr>
+<tr><td>Code changes do not appear</td><td>Restart Odoo, or run once with <code>-u module_name</code> to update that module.</td></tr>
+</tbody>
+</table>
+
+<h2>Conclusion</h2>
+<p>You now have a complete Odoo 20 setup on Ubuntu:</p>
+<ol>
+<li>Python 3.12 or newer, PostgreSQL 16 or newer and Git installed</li>
+<li>The 20.0 branch of Odoo cloned from GitHub</li>
+<li>A virtual environment with all of Odoo's dependencies</li>
+<li>A flexible way to start and configure the server from the command line</li>
+</ol>
+<p>From here you can build custom modules, explore the new features of Odoo 20, and test changes without touching any live system.</p>
+<p><strong>Need help with the setup?</strong> If you want help with the setup, BelTech Solutions, an Odoo and ERPNext implementer in Addis Ababa, can set it up and train your team. Visit <a href="https://beltechsolns.et/" target="_blank" rel="noopener noreferrer" class="text-[#0078B7] underline hover:text-[#005c8a] font-medium">beltechsolns.et</a> or get in touch (<strong><em>+251-955935455</em></strong>) with the BelTech team.</p>
